@@ -11,6 +11,7 @@ import {
   type Group,
 } from "three"
 import { chapterForStop } from "@/features/career-walk/chapter"
+import { HobbyHints } from "@/features/career-walk/hobby-hints"
 import { stopProgresses } from "@/features/career-walk/path"
 import { CAREER_STOPS } from "@/features/career-walk/stops"
 import { tokenColor } from "@/features/career-walk/token-color"
@@ -72,6 +73,7 @@ function World({ started, onArrive }: CareerSceneProps) {
       <GlowGrid />
       <Road />
       <Trees />
+      <HobbyHints />
       <Suspense fallback={null}>
         {places.map((place) => (
           <PlaceMarker key={place.id} place={place} />
