@@ -1,17 +1,16 @@
 # Home page
 
-The scrollable site is the editorial interface. Sections are hero, experience, personal projects, skills, about, outside work, and contact.
+Home is a full-viewport 3D world. There is no scroll of projects, skills, about, or contact.
 
 ## Sub-features
 
-- `home-nav` jumps to in-page sections from the navbar.
-- `home-experience` lists roles with Details that expand.
-- `home-projects` lists personal projects only, linking to `/projects/<slug>`.
+- `home-world` is the career road. The canvas lives in `[data-career-world]`. Click to start, then walk with W A S D. Reduced motion renders `[data-career-fallback]` and no canvas.
+- Corner links go to GitHub, LinkedIn, and email. The navbar is absent on `/`.
 
 ## How to get to it (user POV)
 
 - Open `/` under the site base path.
-- Choose Experience, Projects, About, or Contact in the navbar.
+- Click the start prompt, then walk the road.
 
 ## Driving it with cursor-ide-browser
 
@@ -20,11 +19,12 @@ Preconditions:
 - Doctor is green.
 - Start at `VERIFY_URL`.
 
-- **Land.** `browser_navigate` to `VERIFY_URL`. The heading `I build useful software.` is present. Navbar has no `Open terminal` control and no `Ask Daniel` control.
-- **Experience.** The heading `Where I've worked` is present. An INFRRD row exposes `Details`. There is no `Ask Daniel` on the row.
-- **Projects.** The heading `What I build outside work` is present. A `Portfolio` link goes to `/projects/portfolio`. Work projects do not appear as cards here.
-- **Proof.** Snapshot `/` showing those headings and no terminal button.
+- **Land.** `browser_navigate` to `VERIFY_URL`. The prompt `Click to start` is present. There is no navbar, no `Open terminal` control, and no `Ask Daniel` control.
+- **World.** `[data-career-world]` contains a canvas unless `[data-career-fallback]` is showing.
+- **Walk.** After the start click, `W` moves the figure and a nearby stop writes its name on screen.
+- **Proof.** Snapshot `/` showing the world and no section headings from the old page.
 
 ## Gotchas
 
-- Work case studies live under Experience Details, not in the personal projects grid.
+- Project routes still exist at `/projects/:slug`. The world does not link into them.
+- The navbar returns on those project routes.

@@ -10,6 +10,7 @@ Interactive portfolio for Daniel A Rodrigues. One shared content source in TypeS
 ## Stack
 
 - Vite, React 19, React Router, TypeScript (strict)
+- Home career walk: React Three Fiber (`three`, `@react-three/fiber`, `@react-three/drei`), lazy-loaded
 - Tailwind (`surface-*` CSS variables, dark `color-scheme`, sage `glow` accent)
 - Fonts: Geist (body) + Instrument Serif (`--font-display`) + JetBrains Mono (`--font-mono`)
 - Path alias: `@/` → `src/`
@@ -18,10 +19,11 @@ Interactive portfolio for Daniel A Rodrigues. One shared content source in TypeS
 ## Layout
 
 - Entry: `index.html` → `@src/main.tsx` → `BrowserRouter` (`basename={import.meta.env.BASE_URL}`) → `@src/App.tsx`
-- Shell: `@src/components/app-shell.tsx` wraps every route with `ThemeBackground` and `Navbar`
-- Home (`@src/pages/home.tsx`): `Hero` → `ExperienceTimeline` (`#experience`) → `ProjectsSection` (`#projects`, personal only) → `SkillsGrid` → `AboutSection` → `OutsideWork` → `ContactSection`
-- Project routes: `@src/pages/project-detail.tsx` at `/projects/:slug` from `PROJECTS`. Work projects still list under the owning role in `ExperienceTimeline`. `npm run build` copies `index.html` to `dist/projects/<slug>/index.html` and `dist/404.html`
-- Contact (email/GitHub/LinkedIn/resume) lives in `ContactSection` (`#contact`), not a global footer
+- Shell: `@src/components/app-shell.tsx` wraps every route with `ThemeBackground`. `Navbar` is on every route except `/`.
+- Home (`@src/pages/home.tsx`): a full-viewport world, `CareerWalk` (`@src/features/career-walk/`). Click to start, then walk the career road with W A S D. A stop you reach shows that role in the world. GitHub, LinkedIn, and email sit in the corner. The navbar is hidden on `/`. Reduced motion or no WebGL keeps the chapters as a list.
+- The world is a road from VIT to Deakin on a dark grid. Stops live in `@src/features/career-walk/stops.ts` and read prose from `profile.ts` / `projects.ts`. `prefers-reduced-motion` or a missing WebGL context renders the same chapters as a list, with no canvas.
+- Project routes: `@src/pages/project-detail.tsx` at `/projects/:slug` from `PROJECTS`. `npm run build` copies `index.html` to `dist/projects/<slug>/index.html` and `dist/404.html`
+- Contact links (GitHub, LinkedIn, email) sit on the world. There is no home contact section.
 - UI: `@src/components/ui/`
 
 ## Content
