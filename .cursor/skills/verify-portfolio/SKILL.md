@@ -1,6 +1,6 @@
 ---
 name: verify-portfolio
-description: Drive Daniel Rodrigues's Vite portfolio in a real browser. Use when proving UI, home sections, or project detail pages.
+description: Drive Daniel Rodrigues's Vite portfolio in a real browser. Use when proving the home world or a project detail page.
 ---
 
 # Verify portfolio
@@ -43,8 +43,8 @@ Harness: Cursor `cursor-ide-browser` MCP (`browser_navigate`, `browser_lock`, `b
 
 Stable handles:
 
-- Mobile menu: button `Open menu` / `Close menu`
-- Navbar section links: Experience, Projects, About, Contact
+- Home: button `Click to start`, then W A S D. The world root is `[data-career-world]`.
+- Navbar on project routes: Experience, Projects, About, Contact. Those links return to `/`.
 - Routes: `/` (under the base path), `/projects/portfolio`, `/projects/salary-stream`, `/projects/dociq`
 
 Prefer `browser_click` on the latest snapshot ref.

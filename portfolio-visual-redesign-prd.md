@@ -1,5 +1,7 @@
 # PRD: Portfolio Visual Redesign
 
+> Superseded. The live home page is a full-viewport 3D career walk in `src/features/career-walk/`. This document describes an earlier editorial scroll redesign.
+
 ## 1. Overview
 
 Redesign the existing software engineering portfolio while preserving all existing content and functionality.

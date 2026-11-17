@@ -7,11 +7,11 @@ import {
   Float32BufferAttribute,
   MathUtils,
   Vector3,
-  type GridHelper,
   type Group,
 } from "three"
 import { chapterForStop } from "@/features/career-walk/chapter"
 import { HobbyHints } from "@/features/career-walk/hobby-hints"
+import { Meadow } from "@/features/career-walk/landscape"
 import { stopProgresses } from "@/features/career-walk/path"
 import { CAREER_STOPS } from "@/features/career-walk/stops"
 import { tokenColor } from "@/features/career-walk/token-color"
@@ -56,23 +56,20 @@ export function CareerScene({ started, onArrive }: CareerSceneProps) {
 
 function World({ started, onArrive }: CareerSceneProps) {
   const places = useMemo(() => placesAlongRoad(), [])
-  const floor = useMemo(() => tokenColor("--surface-950"), [])
-  const fog = useMemo(() => tokenColor("--surface-950"), [])
+  const sky = useMemo(() => tokenColor("--sky"), [])
+  const ground = useMemo(() => tokenColor("--grass-deep"), [])
+  const sun = useMemo(() => tokenColor("--cream"), [])
   const start = places[0]
 
   return (
     <>
-      <color attach="background" args={[floor]} />
-      <fog attach="fog" args={[fog, 14, 52]} />
-      <ambientLight intensity={0.62} />
-      <directionalLight position={[18, 24, 10]} intensity={1.15} />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.04, ROAD_LENGTH / 2]}>
-        <planeGeometry args={[220, 180]} />
-        <meshStandardMaterial color={floor} />
-      </mesh>
-      <GlowGrid />
+      <color attach="background" args={[sky]} />
+      <fog attach="fog" args={[sky, 24, 78]} />
+      <hemisphereLight args={[sky, ground, 0.95]} />
+      <ambientLight intensity={0.28} />
+      <directionalLight position={[16, 22, 8]} intensity={1.45} color={sun} />
+      <Meadow />
       <Road />
-      <Trees />
       <HobbyHints />
       <Suspense fallback={null}>
         {places.map((place) => (
@@ -176,23 +173,6 @@ function Explorer({
   )
 }
 
-function GlowGrid() {
-  const color = useMemo(() => tokenColor("--glow"), [])
-  const grid = useRef<GridHelper>(null)
-
-  useEffect(() => {
-    const material = grid.current?.material
-    if (!material) return
-    const entries = Array.isArray(material) ? material : [material]
-    for (const entry of entries) {
-      entry.transparent = true
-      entry.opacity = 0.28
-    }
-  }, [])
-
-  return <gridHelper ref={grid} args={[200, 64, color, color]} position={[0, 0.01, ROAD_LENGTH / 2]} />
-}
-
 function Road() {
   const glow = useMemo(() => tokenColor("--glow"), [])
   const geometry = useMemo(() => roadGeometry(), [])
@@ -234,29 +214,6 @@ function PlaceMarker({ place }: { place: WorldPlace }) {
         </Text>
       </Billboard>
     </group>
-  )
-}
-
-function Trees() {
-  const leaf = useMemo(() => tokenColor("--surface-400"), [])
-  const trunk = useMemo(() => tokenColor("--surface-300"), [])
-  const spots = useMemo(() => treeSpots(), [])
-
-  return (
-    <>
-      {spots.map((spot) => (
-        <group key={`${spot[0]}-${spot[2]}`} position={spot}>
-          <mesh position={[0, 0.45, 0]}>
-            <cylinderGeometry args={[0.08, 0.12, 0.9, 6]} />
-            <meshStandardMaterial color={trunk} />
-          </mesh>
-          <mesh position={[0, 1.45, 0]}>
-            <coneGeometry args={[0.72, 1.5, 7]} />
-            <meshStandardMaterial color={leaf} />
-          </mesh>
-        </group>
-      ))}
-    </>
   )
 }
 
@@ -304,17 +261,6 @@ function roadGeometry(): BufferGeometry {
   geometry.setAttribute("position", new Float32BufferAttribute(positions, 3))
   geometry.setIndex(indices)
   return geometry
-}
-
-function treeSpots(): Array<[number, number, number]> {
-  const spots: Array<[number, number, number]> = []
-  for (let index = 0; index < 16; index += 1) {
-    const point = pointOnRoad(index / 15)
-    const side = index % 2 === 0 ? 1 : -1
-    const offset = 6 + (index % 3) * 1.4
-    spots.push([point.x + side * offset, 0, point.z + (index % 4) * 0.6])
-  }
-  return spots
 }
 
 function facingNext(from: WorldPlace, to: WorldPlace): number {

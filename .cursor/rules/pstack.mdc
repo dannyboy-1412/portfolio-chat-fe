@@ -5,7 +5,7 @@ alwaysApply: true
 
 # pstack on this project
 
-This repo is Daniel A Rodrigues's static portfolio. One shared content source drives the scrollable site and the project case studies. Skills live in `.cursor/skills/`. Agents live in `.cursor/agents/`. Read a skill before you follow it.
+This repo is Daniel A Rodrigues's static portfolio. One shared content source drives the 3D career walk and the project case studies. Skills live in `.cursor/skills/`. Agents live in `.cursor/agents/`. Read a skill before you follow it.
 
 ## Always
 
