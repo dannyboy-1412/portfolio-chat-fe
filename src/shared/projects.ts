@@ -264,13 +264,13 @@ export const PROJECTS: Project[] = [
     name: 'Portfolio',
     tagline: 'Editorial personal site',
     description:
-      'This site. A scrollable portfolio that reads experience, projects, and bio from one shared content source.',
+      'This site. A walk from VIT to Deakin, with each stop opening the role and case studies on their own routes.',
     problem:
       'A conventional portfolio page tells visitors about engineering work but doesn\u2019t demonstrate it. Recruiters skim it and technical visitors have nothing to explore.',
     solution:
-      'Built a static Vite site with an editorial layout over one shared content module: roles, case studies, and bio live in TypeScript and render on the home page and on per-project routes.',
+      'Built a static Vite site. Home is a career walk along one road. Roles and case studies live in TypeScript and render in the world and on each project route.',
     architecture:
-      'A React SPA with React Router. Home is a single scroll of sections. Each project in the shared list gets a `/projects/:slug` page. The build copies `index.html` for every slug so GitHub Pages can serve those URLs without a server.',
+      'A React SPA with React Router. Home is a WebGL career road. Each project in the shared list gets a `/projects/:slug` page. The build copies `index.html` for every slug so GitHub Pages can serve those URLs without a server.',
     decisions: [
       'Kept profile and project facts in shared TypeScript modules so the UI and a later assistant prompt read the same source',
       'Shipped as static files on GitHub Pages instead of a Node host, since the live site has no API',

@@ -5,7 +5,7 @@ import { hintPoses, type HobbyKind } from "@/features/career-walk/hints"
 import { tokenColor } from "@/features/career-walk/token-color"
 
 const GROUND = 0.02
-const HINT_SCALE = 2.5
+const HINT_SCALE = 1.6
 
 export function HobbyHints() {
   const poses = useMemo(() => hintPoses(), [])

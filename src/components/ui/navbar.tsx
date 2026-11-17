@@ -1,19 +1,13 @@
 import { useEffect, useState } from "react"
-import { Link, useLocation } from "react-router-dom"
+import { Link } from "react-router-dom"
 import { ArrowUpRight, Menu, X } from "lucide-react"
-import { CONTACT_NAV_LINK, NAV_LINKS, PROFILE } from "@/shared/profile"
+import { PROFILE } from "@/shared/profile"
 import { cn } from "@/lib/utils"
 import { publicUrl } from "@/lib/publicUrl"
 
-const MOBILE_LINKS = [...NAV_LINKS, CONTACT_NAV_LINK]
-const HOME_PATH = "/"
-
 export function Navbar() {
-  const location = useLocation()
-  const [activeId, setActiveId] = useState<string>("experience")
   const [mobileOpen, setMobileOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const onHome = location.pathname === HOME_PATH
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
@@ -22,39 +16,7 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", onScroll)
   }, [])
 
-  useEffect(() => {
-    const sections = MOBILE_LINKS.map((link) =>
-      document.getElementById(link.id)
-    ).filter((el): el is HTMLElement => Boolean(el))
-
-    if (sections.length === 0) return
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)
-        if (visible[0]?.target.id) {
-          setActiveId(visible[0].target.id)
-        }
-      },
-      { rootMargin: "-20% 0px -55% 0px", threshold: [0, 0.25, 0.5, 1] }
-    )
-
-    sections.forEach((section) => observer.observe(section))
-    return () => observer.disconnect()
-  }, [onHome])
-
   const closeMobile = () => setMobileOpen(false)
-
-  const scrollToSection = (event: React.MouseEvent<HTMLAnchorElement>, id: string) => {
-    if (!onHome) return
-    event.preventDefault()
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })
-    const base = import.meta.env.BASE_URL.replace(/\/$/, "")
-    window.history.replaceState(null, "", `${base}/#${id}`)
-    setActiveId(id)
-  }
 
   return (
     <header
@@ -82,31 +44,13 @@ export function Navbar() {
         </Link>
 
         <ul className="hidden items-center gap-6 md:flex">
-          {MOBILE_LINKS.map((link) => (
-            <li key={link.id}>
-              <Link
-                to={{ pathname: "/", hash: link.id }}
-                onClick={(event) => scrollToSection(event, link.id)}
-                className={cn(
-                  "py-2 text-sm transition-colors",
-                  activeId === link.id
-                    ? "text-surface-50 underline decoration-glow decoration-1 underline-offset-8"
-                    : "text-surface-400 hover:text-surface-100"
-                )}
-              >
-                {link.label}
-              </Link>
-            </li>
-          ))}
           <li>
-            <a
-              href={publicUrl(PROFILE.socials.resume)}
-              download={PROFILE.socials.resumeDownloadName}
-              className="inline-flex items-center gap-1 py-2 text-sm text-surface-400 transition-colors hover:text-surface-100"
-            >
-              Resume
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
-            </a>
+            <Link to="/" className="inline-flex h-11 items-center text-sm text-surface-400 transition-colors hover:text-surface-100">
+              Experience
+            </Link>
+          </li>
+          <li>
+            <ResumeLink />
           </li>
         </ul>
 
@@ -124,38 +68,39 @@ export function Navbar() {
       {mobileOpen && (
         <div className="border-t border-surface-800/60 bg-surface-950/95 px-4 py-4 backdrop-blur-md md:hidden">
           <ul className="flex flex-col">
-            {MOBILE_LINKS.map((link) => (
-              <li key={link.id}>
-                <Link
-                  to={{ pathname: "/", hash: link.id }}
-                  onClick={(event) => {
-                    scrollToSection(event, link.id)
-                    closeMobile()
-                  }}
-                  className={cn(
-                    "flex min-h-11 items-center px-1 text-base",
-                    activeId === link.id
-                      ? "text-surface-50"
-                      : "text-surface-400 hover:text-surface-100"
-                  )}
-                >
-                  {link.label}
-                </Link>
-              </li>
-            ))}
             <li>
-              <a
-                href={publicUrl(PROFILE.socials.resume)}
-                download={PROFILE.socials.resumeDownloadName}
-                className="flex min-h-11 items-center gap-1.5 px-1 text-base text-surface-400 hover:text-surface-100"
+              <Link
+                to="/"
+                onClick={closeMobile}
+                className="flex min-h-11 items-center px-1 text-base text-surface-400 hover:text-surface-100"
               >
-                Resume
-                <ArrowUpRight className="h-4 w-4" aria-hidden />
-              </a>
+                Experience
+              </Link>
+            </li>
+            <li>
+              <ResumeLink mobile onClick={closeMobile} />
             </li>
           </ul>
         </div>
       )}
     </header>
+  )
+}
+
+function ResumeLink({ mobile = false, onClick }: { mobile?: boolean; onClick?: () => void }) {
+  return (
+    <a
+      href={publicUrl(PROFILE.socials.resume)}
+      download={PROFILE.socials.resumeDownloadName}
+      onClick={onClick}
+      className={
+        mobile
+          ? "flex min-h-11 items-center gap-1.5 px-1 text-base text-surface-400 hover:text-surface-100"
+          : "inline-flex h-11 items-center gap-1 text-sm text-surface-400 transition-colors hover:text-surface-100"
+      }
+    >
+      Resume
+      <ArrowUpRight className={mobile ? "h-4 w-4" : "h-3.5 w-3.5"} aria-hidden />
+    </a>
   )
 }

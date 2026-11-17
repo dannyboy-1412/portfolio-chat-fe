@@ -45,10 +45,10 @@ describe("walk reducer", () => {
 
   it("idles in place when the release is far from every stop", () => {
     const released = walkReducer(
-      { progress: 0.2, phase: "walking", target: 1 },
+      { progress: 0.1, phase: "walking", target: 1 },
       { type: "release", stopProgresses: stops },
     )
-    expect(released.progress).toBeCloseTo(0.2)
+    expect(released.progress).toBeCloseTo(0.1)
     expect(released.phase).toBe("idle")
     expect(released.target).toBeNull()
   })

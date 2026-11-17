@@ -47,7 +47,16 @@ export function progressForYears(years: readonly number[]): number[] {
 export function stopProgresses(
   stops: readonly CareerStop[] = CAREER_STOPS,
 ): number[] {
-  return progressForYears(stops.map((stop) => stop.yearStart))
+  if (stops.length <= 1) return stops.map(() => 0)
+  const last = stops.length - 1
+  return stops.map((_, index) => index / last)
+}
+
+export function progressForStopId(id: string | null | undefined): number | null {
+  if (!id) return null
+  const index = CAREER_STOPS.findIndex((stop) => stop.id === id)
+  if (index < 0) return null
+  return stopProgresses()[index] ?? null
 }
 
 export function nearestStopIndex(

@@ -1,8 +1,9 @@
 import { useEffect } from "react"
 import { Link, useParams } from "react-router-dom"
 import { ArrowLeft, ArrowUpRight } from "lucide-react"
+import { CAREER_STOPS } from "@/features/career-walk/stops"
 import { getExperienceById } from "@/shared/profile"
-import { getProjectBySlug, PERSONAL_PROJECTS } from "@/shared/projects"
+import { getProjectBySlug, PERSONAL_PROJECTS, type Project } from "@/shared/projects"
 import { publicUrl } from "@/lib/publicUrl"
 
 export function ProjectDetailPage() {
@@ -44,17 +45,16 @@ export function ProjectDetailPage() {
   const eyebrow = isPersonal
     ? `Project ${String(personalIndex).padStart(2, "0")}`
     : (company ?? "Work")
-  const backHash = isPersonal ? "projects" : "experience"
-  const backLabel = isPersonal ? "Back to projects" : "Back to experience"
+  const backTo = walkReturn(project)
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-20">
       <Link
-        to={{ pathname: "/", hash: backHash }}
+        to={backTo}
         className="inline-flex h-11 items-center gap-1.5 font-mono text-xs uppercase tracking-[0.15em] text-surface-500 transition-colors hover:text-surface-100"
       >
         <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
-        {backLabel}
+        Back to the walk
       </Link>
 
       <header className="mt-10">
@@ -145,6 +145,15 @@ export function ProjectDetailPage() {
       </div>
     </main>
   )
+}
+
+function walkReturn(project: Project): { pathname: string; search?: string } {
+  if (project.origin !== "work" || !project.relatedExperienceId) return { pathname: "/" }
+  const stop = CAREER_STOPS.find(
+    (item) => item.kind === "work" && item.experienceId === project.relatedExperienceId,
+  )
+  if (!stop) return { pathname: "/" }
+  return { pathname: "/", search: `?at=${stop.id}` }
 }
 
 function Section({ title, body }: { title: string; body: string }) {

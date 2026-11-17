@@ -20,15 +20,15 @@ Interactive portfolio for Daniel A Rodrigues. One shared content source in TypeS
 
 - Entry: `index.html` → `@src/main.tsx` → `BrowserRouter` (`basename={import.meta.env.BASE_URL}`) → `@src/App.tsx`
 - Shell: `@src/components/app-shell.tsx` wraps every route with `ThemeBackground`. `Navbar` is on every route except `/`.
-- Home (`@src/pages/home.tsx`): a full-viewport world, `CareerWalk` (`@src/features/career-walk/`). Click to start, then walk the career road with W A S D. A stop you reach shows that role in the world. GitHub, LinkedIn, and email sit in the corner. The navbar is hidden on `/`. Reduced motion or no WebGL keeps the chapters as a list.
+- Home (`@src/pages/home.tsx`): a full-viewport world, `CareerWalk` (`@src/features/career-walk/`). Click to start, then walk the career road with W and S. A and D shift within the path. A stop you reach shows that role in the world, with links to its case studies. `/?at=<stopId>` opens the world already at that stop. GitHub, LinkedIn, and email sit in the corner. The navbar is hidden on `/`. Reduced motion or no WebGL keeps the chapters as a list.
 - The world is a grass road from VIT to Deakin, with trees along it. Stops live in `@src/features/career-walk/stops.ts` and read prose from `profile.ts` / `projects.ts`. `prefers-reduced-motion` or a missing WebGL context renders the same chapters as a list, with no canvas.
-- Project routes: `@src/pages/project-detail.tsx` at `/projects/:slug` from `PROJECTS`. `npm run build` copies `index.html` to `dist/projects/<slug>/index.html` and `dist/404.html`
+- Project routes: `@src/pages/project-detail.tsx` at `/projects/:slug` from `PROJECTS`. The navbar there is the name, Experience, and Resume. Work studies link back to `/?at=<stopId>`. Personal studies link back to `/`. `npm run build` copies `index.html` to `dist/projects/<slug>/index.html` and `dist/404.html`
 - Contact links (GitHub, LinkedIn, email) sit on the world. There is no home contact section.
 - UI: `@src/components/ui/`
 
 ## Content
 
-- `@src/shared/profile.ts` (profile, experience, skills, interests, education, nav)
+- `@src/shared/profile.ts` (profile, experience, skills, interests, education)
 - `@src/shared/projects.ts` (`PROJECTS`, `PERSONAL_PROJECTS`, `getProjectBySlug`, `getProjectsByExperienceId`, `origin: "work" | "personal"`)
 - Archived for a later assistant: `@src/server/ai/systemPrompt.ts`, `@src/server/ai/context.ts`, `@src/lib/contactCta.ts`. The Vite client must not import the prompt modules
 - Resume is `public/resume.pdf`. Prefix with `publicUrl()`

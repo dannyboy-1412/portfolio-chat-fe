@@ -43,8 +43,8 @@ Harness: Cursor `cursor-ide-browser` MCP (`browser_navigate`, `browser_lock`, `b
 
 Stable handles:
 
-- Home: button `Click to start`, then W A S D. The world root is `[data-career-world]`.
-- Navbar on project routes: Experience, Projects, About, Contact. Those links return to `/`.
+- Home: button `Click to start`, then W and S along the road. A and D shift within the path. The world root is `[data-career-world]`.
+- Navbar on project routes: Experience and Resume. Experience returns to `/`.
 - Routes: `/` (under the base path), `/projects/portfolio`, `/projects/salary-stream`, `/projects/dociq`
 
 Prefer `browser_click` on the latest snapshot ref.

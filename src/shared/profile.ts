@@ -221,18 +221,6 @@ export const CHAT_SUGGESTIONS = [
   "What is your education background?",
 ] as const
 
-export const NAV_LINKS = [
-  { id: "experience", label: "Experience", href: "#experience" },
-  { id: "projects", label: "Projects", href: "#projects" },
-  { id: "about", label: "About", href: "#about" },
-] as const
-
-export const CONTACT_NAV_LINK = {
-  id: "contact",
-  label: "Contact",
-  href: "#contact",
-} as const
-
 export function getExperienceById(id: string): Experience | undefined {
   return EXPERIENCES.find((experience) => experience.id === id)
 }

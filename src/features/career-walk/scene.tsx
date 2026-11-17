@@ -1,11 +1,12 @@
-import { Suspense, useEffect, useMemo, useRef } from "react"
-import { Billboard, Text } from "@react-three/drei"
+import { useEffect, useMemo, useRef } from "react"
 import { Canvas, useFrame } from "@react-three/fiber"
 import {
   BufferGeometry,
+  Color,
   DoubleSide,
   Float32BufferAttribute,
   MathUtils,
+  MeshStandardMaterial,
   Vector3,
   type Group,
 } from "three"
@@ -16,27 +17,51 @@ import { stopProgresses } from "@/features/career-walk/path"
 import { CAREER_STOPS } from "@/features/career-walk/stops"
 import { tokenColor } from "@/features/career-walk/token-color"
 import { WalkerBody } from "@/features/career-walk/walker"
-import { pointOnRoad, ROAD_LENGTH, WORLD_LIMIT_X } from "@/features/career-walk/world"
+import {
+  advanceProgress,
+  LANE_LIMIT,
+  pathHalfWidth,
+  pointAlongRoad,
+  poseOnRoad,
+  ROAD_PAD,
+  yawAlongRoad,
+  type RoadPose,
+} from "@/features/career-walk/world"
 
 const ARRIVE_DISTANCE = 4.2
 const WALK_SPEED = 7.2
-const TURN_SPEED = 2.1
+const STRAFE_SPEED = 2.4
+const CAMERA_BACK = 8.5
+const CAMERA_HEIGHT = 4.2
+const LOOK_HEIGHT = 1.35
+const FOOT_DROP = 0.1
+const LAMP_SIDE = 2.85
+const ROAD_SAMPLES = 72
+
+export type WorldProject = {
+  slug: string
+  name: string
+}
 
 export type WorldPlace = {
   id: string
   title: string
   role: string
+  period: string
   line: string
+  projects: readonly WorldProject[]
   x: number
   z: number
+  yaw: number
 }
 
 type CareerSceneProps = {
   started: boolean
+  originProgress: number
   onArrive: (place: WorldPlace | null) => void
 }
 
-export function CareerScene({ started, onArrive }: CareerSceneProps) {
+export function CareerScene({ started, originProgress, onArrive }: CareerSceneProps) {
   const clear = useMemo(() => tokenColor("--surface-950"), [])
 
   return (
@@ -44,39 +69,41 @@ export function CareerScene({ started, onArrive }: CareerSceneProps) {
       className="h-full w-full"
       dpr={[1, 1.5]}
       gl={{ antialias: true, alpha: false }}
-      camera={{ fov: 42, near: 0.1, far: 220, position: [10, 7, 14] }}
+      camera={{ fov: 42, near: 0.1, far: 220, position: [0, CAMERA_HEIGHT, 12] }}
       onCreated={({ gl }) => {
         gl.setClearColor(clear)
       }}
     >
-      <World started={started} onArrive={onArrive} />
+      <World started={started} originProgress={originProgress} onArrive={onArrive} />
     </Canvas>
   )
 }
 
-function World({ started, onArrive }: CareerSceneProps) {
+function World({ started, originProgress, onArrive }: CareerSceneProps) {
   const places = useMemo(() => placesAlongRoad(), [])
   const sky = useMemo(() => tokenColor("--sky"), [])
   const ground = useMemo(() => tokenColor("--grass-deep"), [])
   const sun = useMemo(() => tokenColor("--cream"), [])
-  const start = places[0]
 
   return (
     <>
       <color attach="background" args={[sky]} />
-      <fog attach="fog" args={[sky, 24, 78]} />
+      <fog attach="fog" args={[sky, 40, 140]} />
       <hemisphereLight args={[sky, ground, 0.95]} />
       <ambientLight intensity={0.28} />
       <directionalLight position={[16, 22, 8]} intensity={1.45} color={sun} />
       <Meadow />
       <Road />
       <HobbyHints />
-      <Suspense fallback={null}>
-        {places.map((place) => (
-          <PlaceMarker key={place.id} place={place} />
-        ))}
-      </Suspense>
-      {start ? <Explorer started={started} places={places} origin={start} onArrive={onArrive} /> : null}
+      {places.map((place) => (
+        <PlaceMarker key={place.id} place={place} />
+      ))}
+      <Explorer
+        started={started}
+        places={places}
+        originProgress={originProgress}
+        onArrive={onArrive}
+      />
     </>
   )
 }
@@ -84,22 +111,28 @@ function World({ started, onArrive }: CareerSceneProps) {
 function Explorer({
   started,
   places,
-  origin,
+  originProgress,
   onArrive,
 }: {
   started: boolean
   places: WorldPlace[]
-  origin: WorldPlace
+  originProgress: number
   onArrive: (place: WorldPlace | null) => void
 }) {
   const figure = useRef<Group>(null)
   const keys = useRef({ forward: 0, turn: 0 })
-  const player = useRef({ x: origin.x, z: origin.z, yaw: facingNext(origin, places[1] ?? origin) })
+  const player = useRef({ progress: originProgress, lane: 0 })
   const moving = useRef(false)
   const arrived = useRef<string | null>(null)
   const desired = useMemo(() => new Vector3(), [])
   const look = useMemo(() => new Vector3(), [])
   const ahead = useMemo(() => new Vector3(), [])
+  const shadow = useMemo(() => tokenColor("--surface-950"), [])
+
+  useEffect(() => {
+    player.current.progress = originProgress
+    player.current.lane = 0
+  }, [originProgress])
 
   useEffect(() => {
     const down = (event: KeyboardEvent) => {
@@ -132,34 +165,24 @@ function Explorer({
     if (!group) return
 
     if (started) {
-      body.yaw += keys.current.turn * TURN_SPEED * step
       const distance = keys.current.forward * WALK_SPEED * step
-      body.x = MathUtils.clamp(body.x + Math.sin(body.yaw) * distance, -WORLD_LIMIT_X, WORLD_LIMIT_X)
-      body.z = MathUtils.clamp(body.z + Math.cos(body.yaw) * distance, -18, ROAD_LENGTH + 12)
+      body.progress = advanceProgress(body.progress, distance)
+      body.lane = MathUtils.clamp(
+        body.lane + keys.current.turn * STRAFE_SPEED * step,
+        -LANE_LIMIT,
+        LANE_LIMIT,
+      )
       moving.current = keys.current.forward !== 0
     }
 
-    group.position.set(body.x, 0, body.z)
+    const pose = poseOnRoad(body.progress, body.lane)
+    group.position.set(pose.x, 0, pose.z)
     group.up.set(0, 1, 0)
-    ahead.set(body.x + Math.sin(body.yaw), 0, body.z + Math.cos(body.yaw))
+    ahead.set(pose.x + Math.sin(pose.yaw), 0, pose.z + Math.cos(pose.yaw))
     group.lookAt(ahead)
+    placeCamera(state.camera, pose, started, desired, look, step)
 
-    const camera = state.camera
-    if (!started) {
-      camera.position.set(origin.x + 4.4, 3.1, origin.z - 5.4)
-      camera.lookAt(origin.x, 1.15, origin.z + 1.2)
-    } else {
-      desired.set(
-        body.x - Math.sin(body.yaw) * 6.4,
-        3.4,
-        body.z - Math.cos(body.yaw) * 6.4,
-      )
-      camera.position.lerp(desired, 1 - Math.exp(-4.5 * step))
-      look.set(body.x, 1.3, body.z)
-      camera.lookAt(look)
-    }
-
-    const nearest = nearestPlace(places, body.x, body.z)
+    const nearest = nearestPlace(places, pose.x, pose.z)
     const id = nearest?.id ?? null
     if (id === arrived.current) return
     arrived.current = id
@@ -167,27 +190,55 @@ function Explorer({
   })
 
   return (
-    <group ref={figure} scale={1.45}>
-      <WalkerBody moving={moving} />
+    <group ref={figure}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
+        <circleGeometry args={[0.55, 24]} />
+        <meshBasicMaterial color={shadow} transparent opacity={0.45} />
+      </mesh>
+      <group scale={1.45} position={[0, -FOOT_DROP, 0]}>
+        <WalkerBody moving={moving} />
+      </group>
     </group>
   )
 }
 
+function placeCamera(
+  camera: { position: Vector3; lookAt: (target: Vector3) => void },
+  pose: RoadPose,
+  started: boolean,
+  desired: Vector3,
+  look: Vector3,
+  step: number,
+) {
+  desired.set(
+    pose.x - Math.sin(pose.yaw) * CAMERA_BACK,
+    CAMERA_HEIGHT,
+    pose.z - Math.cos(pose.yaw) * CAMERA_BACK,
+  )
+  look.set(pose.x + Math.sin(pose.yaw) * 1.4, LOOK_HEIGHT, pose.z + Math.cos(pose.yaw) * 1.4)
+  if (!started) {
+    camera.position.copy(desired)
+    camera.lookAt(look)
+    return
+  }
+  camera.position.lerp(desired, 1 - Math.exp(-4.5 * step))
+  camera.lookAt(look)
+}
+
 function Road() {
   const glow = useMemo(() => tokenColor("--glow"), [])
+  const cream = useMemo(() => tokenColor("--cream"), [])
   const geometry = useMemo(() => roadGeometry(), [])
+  const material = useMemo(() => roadMaterial(cream, glow), [cream, glow])
 
-  return (
-    <mesh geometry={geometry}>
-      <meshBasicMaterial color={glow} side={DoubleSide} transparent opacity={0.9} />
-    </mesh>
-  )
+  return <mesh geometry={geometry} material={material} />
 }
 
 function PlaceMarker({ place }: { place: WorldPlace }) {
   const glow = useMemo(() => tokenColor("--glow"), [])
-  const cream = useMemo(() => tokenColor("--cream"), [])
   const post = useMemo(() => tokenColor("--surface-300"), [])
+  const lampX = -Math.cos(place.yaw) * LAMP_SIDE
+  const lampZ = Math.sin(place.yaw) * LAMP_SIDE
 
   return (
     <group position={[place.x, 0, place.z]}>
@@ -199,20 +250,15 @@ function PlaceMarker({ place }: { place: WorldPlace }) {
         <circleGeometry args={[2.15, 40]} />
         <meshBasicMaterial color={glow} transparent opacity={0.16} />
       </mesh>
-      <mesh position={[1.7, 1.15, 0]}>
+      <mesh position={[lampX, 1.15, lampZ]}>
         <cylinderGeometry args={[0.05, 0.08, 2.3, 8]} />
         <meshStandardMaterial color={post} roughness={0.7} />
       </mesh>
-      <mesh position={[1.7, 2.35, 0]}>
+      <mesh position={[lampX, 2.35, lampZ]}>
         <sphereGeometry args={[0.16, 16, 16]} />
         <meshBasicMaterial color={glow} />
       </mesh>
-      <pointLight position={[1.7, 2.35, 0]} color={glow} intensity={8} distance={9} />
-      <Billboard position={[0, 2.85, 0]}>
-        <Text fontSize={0.38} color={cream} anchorX="center" anchorY="middle" maxWidth={5.5}>
-          {place.title}
-        </Text>
-      </Billboard>
+      <pointLight position={[lampX, 2.35, lampZ]} color={glow} intensity={8} distance={9} />
     </group>
   )
 }
@@ -221,50 +267,87 @@ function placesAlongRoad(): WorldPlace[] {
   const progresses = stopProgresses(CAREER_STOPS)
   return CAREER_STOPS.map((stop, index) => {
     const chapter = chapterForStop(stop)
-    const point = pointOnRoad(progresses[index] ?? 0)
+    const progress = progresses[index] ?? 0
+    const pose = poseOnRoad(progress, 0)
     return {
       id: stop.id,
       title: chapter.label,
       role: chapter.role,
+      period: chapter.period,
       line: chapter.kind === "work" ? chapter.metric : chapter.summary,
-      x: point.x,
-      z: point.z,
+      projects:
+        chapter.kind === "work"
+          ? chapter.projects.map((project) => ({ slug: project.slug, name: project.name }))
+          : [],
+      x: pose.x,
+      z: pose.z,
+      yaw: pose.yaw,
     }
   })
 }
 
 function roadGeometry(): BufferGeometry {
-  const samples = Array.from({ length: 48 }, (_, index) => pointOnRoad(index / 47))
+  const stops = stopProgresses()
   const positions: number[] = []
+  const uvs: number[] = []
   const indices: number[] = []
-  const half = 1.35
+  const span = 1 + ROAD_PAD * 2
 
-  for (let index = 0; index < samples.length; index += 1) {
-    const current = samples[index]
-    const previous = samples[Math.max(0, index - 1)]
-    const next = samples[Math.min(samples.length - 1, index + 1)]
-    if (!current || !previous || !next) continue
-    const dx = next.x - previous.x
-    const dz = next.z - previous.z
-    const length = Math.hypot(dx, dz) || 1
-    const px = (-dz / length) * half
-    const pz = (dx / length) * half
-    positions.push(current.x + px, 0.05, current.z + pz, current.x - px, 0.05, current.z - pz)
+  for (let index = 0; index < ROAD_SAMPLES; index += 1) {
+    const along = index / (ROAD_SAMPLES - 1)
+    const progress = -ROAD_PAD + along * span
+    const point = pointAlongRoad(progress)
+    const yaw = yawAlongRoad(progress)
+    const half = pathHalfWidth(progress, stops)
+    const lx = -Math.cos(yaw) * half
+    const lz = Math.sin(yaw) * half
+    positions.push(point.x + lx, 0.045, point.z + lz, point.x - lx, 0.045, point.z - lz)
+    uvs.push(0, along, 1, along)
   }
 
-  for (let index = 0; index < samples.length - 1; index += 1) {
+  for (let index = 0; index < ROAD_SAMPLES - 1; index += 1) {
     const a = index * 2
-    indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2)
+    indices.push(a + 1, a, a + 2, a + 1, a + 2, a + 3)
   }
 
   const geometry = new BufferGeometry()
   geometry.setAttribute("position", new Float32BufferAttribute(positions, 3))
+  geometry.setAttribute("uv", new Float32BufferAttribute(uvs, 2))
   geometry.setIndex(indices)
+  geometry.computeVertexNormals()
   return geometry
 }
 
-function facingNext(from: WorldPlace, to: WorldPlace): number {
-  return Math.atan2(to.x - from.x, to.z - from.z)
+function roadMaterial(color: Color, glow: Color): MeshStandardMaterial {
+  const material = new MeshStandardMaterial({
+    color,
+    emissive: glow,
+    emissiveIntensity: 0.28,
+    roughness: 0.9,
+    metalness: 0,
+    transparent: true,
+    depthWrite: false,
+    side: DoubleSide,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1,
+  })
+  material.defines = { USE_UV: "" }
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec2 vRoadUv;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvRoadUv = uv;")
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying vec2 vRoadUv;")
+      .replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+        float edge = smoothstep(0.0, 0.2, vRoadUv.x) * smoothstep(1.0, 0.8, vRoadUv.x);
+        float cap = smoothstep(0.0, 0.05, vRoadUv.y) * smoothstep(1.0, 0.95, vRoadUv.y);
+        diffuseColor.a *= edge * cap;`,
+      )
+  }
+  return material
 }
 
 function nearestPlace(places: readonly WorldPlace[], x: number, z: number): WorldPlace | null {

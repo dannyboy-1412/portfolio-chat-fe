@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import {
   nearestStopIndex,
   pointOnPath,
+  progressForStopId,
   progressForYears,
   stopProgresses,
 } from "@/features/career-walk/path"
@@ -22,14 +23,21 @@ describe("career path", () => {
     expect([...years].sort((a, b) => a - b)).toEqual(years)
   })
 
-  it("maps the real stops from VIT at 0 to Deakin at 1", () => {
+  it("spaces the real stops evenly from VIT at 0 to Deakin at 1", () => {
     const [vit, wipro, propellyr, mesha, infrrd, deakin] = stopProgresses()
     expect(vit).toBeCloseTo(0)
-    expect(wipro).toBeCloseTo(4 / 9)
-    expect(propellyr).toBeCloseTo(5 / 9)
-    expect(mesha).toBeCloseTo(7 / 9)
-    expect(infrrd).toBeCloseTo(8 / 9)
+    expect(wipro).toBeCloseTo(0.2)
+    expect(propellyr).toBeCloseTo(0.4)
+    expect(mesha).toBeCloseTo(0.6)
+    expect(infrrd).toBeCloseTo(0.8)
     expect(deakin).toBeCloseTo(1)
+  })
+
+  it("resolves a stop id to its progress", () => {
+    expect(progressForStopId("vit")).toBeCloseTo(0)
+    expect(progressForStopId("deakin")).toBeCloseTo(1)
+    expect(progressForStopId("missing")).toBeNull()
+    expect(progressForStopId(null)).toBeNull()
   })
 
   it("pushes stops that would share a marker at least the minimum gap apart", () => {

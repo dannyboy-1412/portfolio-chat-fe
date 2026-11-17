@@ -1,6 +1,6 @@
 import { pointOnRoad } from "@/features/career-walk/world"
 
-export const HINT_OFFSET = 3.6
+export const HINT_OFFSET = 5.2
 
 export type HobbyKind = "films" | "football" | "gaming"
 
@@ -12,9 +12,9 @@ export type HobbyHint = {
 }
 
 export const HOBBY_HINTS: readonly HobbyHint[] = [
-  { id: "football", kind: "football", progress: 0.18, side: -1 },
-  { id: "films", kind: "films", progress: 0.34, side: 1 },
-  { id: "gaming", kind: "gaming", progress: 0.67, side: -1 },
+  { id: "football", kind: "football", progress: 0.1, side: -1 },
+  { id: "films", kind: "films", progress: 0.3, side: 1 },
+  { id: "gaming", kind: "gaming", progress: 0.7, side: -1 },
 ]
 
 export type HintPose = {

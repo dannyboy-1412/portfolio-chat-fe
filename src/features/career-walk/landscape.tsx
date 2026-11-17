@@ -1,5 +1,13 @@
 import { useLayoutEffect, useMemo, useRef } from "react"
-import { ConeGeometry, Color, InstancedMesh, MeshStandardMaterial, Object3D } from "three"
+import {
+  ConeGeometry,
+  Color,
+  DoubleSide,
+  InstancedMesh,
+  MeshStandardMaterial,
+  Object3D,
+  PlaneGeometry,
+} from "three"
 import { hintPoses } from "@/features/career-walk/hints"
 import { stopProgresses } from "@/features/career-walk/path"
 import { CAREER_STOPS } from "@/features/career-walk/stops"
@@ -89,29 +97,54 @@ function GrassTufts({ tufts }: { tufts: readonly Tuft[] }) {
 }
 
 function Flowers({ spots }: { spots: readonly Tuft[] }) {
-  const mesh = useRef<InstancedMesh>(null)
   const cream = useMemo(() => tokenColor("--cream"), [])
   const glow = useMemo(() => tokenColor("--glow"), [])
+
+  return (
+    <>
+      <FlowerPlanes spots={spots} turn={0} cream={cream} glow={glow} />
+      <FlowerPlanes spots={spots} turn={Math.PI / 2} cream={cream} glow={glow} />
+    </>
+  )
+}
+
+function FlowerPlanes({
+  spots,
+  turn,
+  cream,
+  glow,
+}: {
+  spots: readonly Tuft[]
+  turn: number
+  cream: Color
+  glow: Color
+}) {
+  const mesh = useRef<InstancedMesh>(null)
+  const geometry = useMemo(() => {
+    const plane = new PlaneGeometry(0.1, 0.16)
+    plane.translate(0, 0.08, 0)
+    return plane
+  }, [])
 
   useLayoutEffect(() => {
     const flowerMesh = mesh.current
     if (!flowerMesh) return
     const dummy = new Object3D()
     spots.forEach((spot, index) => {
-      dummy.position.set(spot.x, 0.08, spot.z)
-      dummy.scale.setScalar(spot.width)
+      dummy.position.set(spot.x, 0, spot.z)
+      dummy.rotation.set(0, spot.yaw + turn, 0)
+      dummy.scale.set(spot.width, spot.width, spot.width)
       dummy.updateMatrix()
       flowerMesh.setMatrixAt(index, dummy.matrix)
       flowerMesh.setColorAt(index, spot.bright ? cream : glow)
     })
     flowerMesh.instanceMatrix.needsUpdate = true
     if (flowerMesh.instanceColor) flowerMesh.instanceColor.needsUpdate = true
-  }, [cream, glow, spots])
+  }, [cream, glow, spots, turn])
 
   return (
-    <instancedMesh ref={mesh} args={[undefined, undefined, spots.length]} frustumCulled={false}>
-      <sphereGeometry args={[0.08, 8, 6]} />
-      <meshStandardMaterial roughness={0.6} />
+    <instancedMesh ref={mesh} args={[geometry, undefined, spots.length]} frustumCulled={false}>
+      <meshStandardMaterial roughness={0.7} side={DoubleSide} />
     </instancedMesh>
   )
 }
@@ -231,9 +264,8 @@ function grassMaterial(deep: Color, mid: Color): MeshStandardMaterial {
       .replace(
         "#include <color_fragment>",
         `#include <color_fragment>
-        float blot = sin(vWorld.x * 0.31) * sin(vWorld.z * 0.23);
-        float fine = sin(vWorld.x * 1.6 + vWorld.z * 1.2);
-        float mixAmt = clamp(0.42 + blot * 0.38 + fine * 0.1, 0.0, 1.0);
+        float fine = sin(vWorld.x * 1.7 + vWorld.z * 1.3);
+        float mixAmt = clamp(0.48 + fine * 0.06, 0.0, 1.0);
         diffuseColor.rgb = mix(diffuseColor.rgb, uMid, mixAmt);`,
       )
   }
@@ -309,7 +341,7 @@ function scatterFlowers(): Tuft[] {
     flowers.push({
       x: spot.x,
       z: spot.z,
-      yaw: 0,
+      yaw: random() * Math.PI,
       width: 0.6 + random() * 0.8,
       height: 1,
       bright: random() > 0.5,
