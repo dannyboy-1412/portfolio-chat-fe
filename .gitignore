@@ -45,3 +45,6 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
+
+# local quality-run captures and decision log
+/.audit/
