@@ -17,5 +17,5 @@ Read this index, then the feature file for the behavior you need to prove.
 
 ## Features
 
-- [Home page](./home.md) is the full-viewport career walk.
+- [Home page](./home.md) is the first-person workshop.
 - [Project detail](./project-detail.md) is `/projects/<slug>`.

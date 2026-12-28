@@ -262,15 +262,15 @@ export const PROJECTS: Project[] = [
   {
     slug: 'portfolio',
     name: 'Portfolio',
-    tagline: 'Editorial personal site',
+    tagline: 'First-person walkable workshop',
     description:
-      'This site. A walk from VIT to Deakin, with each stop opening the role and case studies on their own routes.',
+      'This site. A workshop you walk through in first person, where the work is exhibits you can operate.',
     problem:
       'A conventional portfolio page tells visitors about engineering work but doesn\u2019t demonstrate it. Recruiters skim it and technical visitors have nothing to explore.',
     solution:
-      'Built a static Vite site. Home is a career walk along one road. Roles and case studies live in TypeScript and render in the world and on each project route.',
+      'Built a static Vite site. Home is a first-person workshop with a room for each job. Roles and case studies live in TypeScript and render on the walls, in a plain version, and on each project route.',
     architecture:
-      'A React SPA with React Router. Home is a WebGL career road. Each project in the shared list gets a `/projects/:slug` page. The build copies `index.html` for every slug so GitHub Pages can serve those URLs without a server.',
+      'A React SPA with React Router. Home is a Three.js building whose geometry and textures are generated in code, with a plain page for visitors without WebGL or with reduced motion. Each project in the shared list gets a `/projects/:slug` page. The build copies `index.html` for every slug so GitHub Pages can serve those URLs without a server.',
     decisions: [
       'Kept profile and project facts in shared TypeScript modules so the UI and a later assistant prompt read the same source',
       'Shipped as static files on GitHub Pages instead of a Node host, since the live site has no API',

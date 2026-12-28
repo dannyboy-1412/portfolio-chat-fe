@@ -5,7 +5,7 @@ alwaysApply: true
 
 # pstack on this project
 
-This repo is Daniel A Rodrigues's static portfolio. One shared content source drives the 3D career walk and the project case studies. Skills live in `.cursor/skills/`. Agents live in `.cursor/agents/`. Read a skill before you follow it.
+This repo is Daniel A Rodrigues's static portfolio. One shared content source drives the walkable workshop and the project case studies. Skills live in `.cursor/skills/`. Agents live in `.cursor/agents/`. Read a skill before you follow it.
 
 ## Always
 
@@ -32,7 +32,7 @@ This repo is Daniel A Rodrigues's static portfolio. One shared content source dr
 - Types or calls that cross a function boundary: `architect` first.
 - "How does X work": `how`.
 - "Why is this this way": `why`.
-- Small-looking change: `blast-radius` before editing. The career walk and project routes share `projects.ts`.
+- Small-looking change: `blast-radius` before editing. The workshop and project routes share `projects.ts`.
 - Bug with a cheap local test: `tdd`.
 - Docs, commits, PR descriptions: `technical-writing`. Keep PR bodies short using `.github/PULL_REQUEST_TEMPLATE.md`.
 - No playbook fits, or the user is stepping away: `figure-it-out`.
