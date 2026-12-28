@@ -1,3 +1,4 @@
+/* global document, window */
 import { mkdirSync, writeFileSync } from "node:fs"
 import { PNG } from "pngjs"
 import puppeteer from "puppeteer-core"
