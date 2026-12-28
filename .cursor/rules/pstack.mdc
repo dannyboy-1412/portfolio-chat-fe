@@ -34,7 +34,7 @@ This repo is Daniel A Rodrigues's static portfolio. One shared content source dr
 - "Why is this this way": `why`.
 - Small-looking change: `blast-radius` before editing. The workshop and project routes share `projects.ts`.
 - Bug with a cheap local test: `tdd`.
-- Docs, commits, PR descriptions: `technical-writing`. Keep PR bodies short using `.github/PULL_REQUEST_TEMPLATE.md`.
+- Docs, commits, PR descriptions: `technical-writing`. Keep PR bodies short, with no test plan. CI covers the checks.
 - No playbook fits, or the user is stepping away: `figure-it-out`.
 - `.cursor/skills/verify-*` is missing: `create-verification-skill` (browser drive of the Vite app).
 
