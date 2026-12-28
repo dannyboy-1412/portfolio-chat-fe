@@ -1,9 +1,9 @@
-import { CareerWalk } from "@/features/career-walk/career-walk"
+import { Workshop } from "@/features/workshop/workshop"
 
 export function HomePage() {
   return (
     <main>
-      <CareerWalk />
+      <Workshop />
     </main>
   )
 }

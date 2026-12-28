@@ -7,6 +7,7 @@ import {
   Float32BufferAttribute,
   MathUtils,
   MeshStandardMaterial,
+  ShaderMaterial,
   Vector3,
   type Group,
 } from "three"
@@ -84,14 +85,16 @@ function World({ started, originProgress, onArrive }: CareerSceneProps) {
   const sky = useMemo(() => tokenColor("--sky"), [])
   const ground = useMemo(() => tokenColor("--grass-deep"), [])
   const sun = useMemo(() => tokenColor("--cream"), [])
+  const dusk = useMemo(() => tokenColor("--sky").lerp(tokenColor("--surface-950"), 0.8), [])
 
   return (
     <>
-      <color attach="background" args={[sky]} />
-      <fog attach="fog" args={[sky, 40, 140]} />
-      <hemisphereLight args={[sky, ground, 0.95]} />
-      <ambientLight intensity={0.28} />
-      <directionalLight position={[16, 22, 8]} intensity={1.45} color={sun} />
+      <color attach="background" args={[dusk]} />
+      <fog attach="fog" args={[dusk, 16, 72]} />
+      <hemisphereLight args={[sky, ground, 0.38]} />
+      <ambientLight intensity={0.1} />
+      <directionalLight position={[14, 26, 10]} intensity={2.6} color={sun} />
+      <directionalLight position={[-12, 6, -8]} intensity={0.7} color={sun} />
       <Meadow />
       <Road />
       <HobbyHints />
@@ -104,6 +107,7 @@ function World({ started, originProgress, onArrive }: CareerSceneProps) {
         originProgress={originProgress}
         onArrive={onArrive}
       />
+      <FrameFalloff />
     </>
   )
 }
@@ -227,9 +231,9 @@ function placeCamera(
 
 function Road() {
   const glow = useMemo(() => tokenColor("--glow"), [])
-  const cream = useMemo(() => tokenColor("--cream"), [])
+  const path = useMemo(() => tokenColor("--cream").offsetHSL(0.01, 0.34, -0.4), [])
   const geometry = useMemo(() => roadGeometry(), [])
-  const material = useMemo(() => roadMaterial(cream, glow), [cream, glow])
+  const material = useMemo(() => roadMaterial(path, glow), [glow, path])
 
   return <mesh geometry={geometry} material={material} />
 }
@@ -322,7 +326,7 @@ function roadMaterial(color: Color, glow: Color): MeshStandardMaterial {
   const material = new MeshStandardMaterial({
     color,
     emissive: glow,
-    emissiveIntensity: 0.28,
+    emissiveIntensity: 0.05,
     roughness: 0.9,
     metalness: 0,
     transparent: true,
@@ -348,6 +352,43 @@ function roadMaterial(color: Color, glow: Color): MeshStandardMaterial {
       )
   }
   return material
+}
+
+function FrameFalloff() {
+  const ink = useMemo(() => tokenColor("--surface-950"), [])
+  const material = useMemo(
+    () =>
+      new ShaderMaterial({
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+        toneMapped: false,
+        uniforms: { uInk: { value: ink } },
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = vec4(position.xy, 0.0, 1.0);
+          }
+        `,
+        fragmentShader: `
+          varying vec2 vUv;
+          uniform vec3 uInk;
+          void main() {
+            vec2 p = vUv * 2.0 - 1.0;
+            float falloff = smoothstep(0.42, 1.2, length(p * vec2(0.82, 1.0)));
+            gl_FragColor = vec4(uInk, falloff * 0.72);
+          }
+        `,
+      }),
+    [ink],
+  )
+
+  return (
+    <mesh frustumCulled={false} renderOrder={20} material={material}>
+      <planeGeometry args={[2, 2]} />
+    </mesh>
+  )
 }
 
 function nearestPlace(places: readonly WorldPlace[], x: number, z: number): WorldPlace | null {

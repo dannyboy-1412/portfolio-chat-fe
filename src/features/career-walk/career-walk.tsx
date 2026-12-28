@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from "react"
+import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react"
 import { Link, useSearchParams } from "react-router-dom"
 import { ArrowUpRight } from "lucide-react"
 import { chapterForStop } from "@/features/career-walk/chapter"
@@ -61,7 +61,8 @@ function CareerWalkWorld() {
         <p className="flex h-11 min-w-0 items-center truncate font-mono text-[11px] uppercase tracking-[0.14em] text-surface-100 sm:tracking-[0.2em]">
           {PROFILE.name}
         </p>
-        <p className="pointer-events-auto flex shrink-0 font-mono text-[11px] uppercase tracking-[0.12em] text-surface-100 sm:tracking-[0.16em]">
+        <div className="pointer-events-auto flex shrink-0 font-mono text-[11px] uppercase tracking-[0.12em] text-surface-100 sm:tracking-[0.16em]">
+          <SoundToggle />
           <a className="inline-flex h-11 items-center px-2 hover:text-glow" href={PROFILE.socials.github}>
             GitHub
           </a>
@@ -71,11 +72,11 @@ function CareerWalkWorld() {
           <a className="inline-flex h-11 items-center px-2 hover:text-glow" href={`mailto:${PROFILE.socials.email}`}>
             Email
           </a>
-        </p>
+        </div>
       </div>
       {started ? (
-        <p className="pointer-events-none absolute bottom-6 left-6 z-30 font-mono text-[11px] uppercase tracking-[0.16em] text-surface-100">
-          W S to walk
+        <p className="pointer-events-none absolute bottom-6 left-1/2 z-30 -translate-x-1/2 font-mono text-[11px] uppercase tracking-[0.16em] text-surface-100">
+          W S to walk. A D to shift.
         </p>
       ) : (
         <button
@@ -83,7 +84,10 @@ function CareerWalkWorld() {
           className="absolute inset-0 z-10 cursor-pointer"
           onClick={() => setStarted(true)}
         >
-          <span className="absolute bottom-[7%] left-1/2 -translate-x-1/2 font-display text-5xl text-surface-50 sm:text-6xl">
+          <span
+            className="absolute left-1/2 top-[14%] -translate-x-1/2 font-display text-5xl text-surface-50 sm:text-6xl"
+            style={{ textShadow: "0 1px 16px hsl(var(--surface-950))" }}
+          >
             Click to start
           </span>
         </button>
@@ -93,15 +97,99 @@ function CareerWalkWorld() {
   )
 }
 
+function SoundToggle() {
+  const [playing, setPlaying] = useState(false)
+  useAmbient(playing)
+
+  return (
+    <button
+      type="button"
+      aria-pressed={playing}
+      className="inline-flex h-11 items-center px-2 hover:text-glow"
+      onClick={() => setPlaying((value) => !value)}
+    >
+      {playing ? "Mute" : "Sound"}
+    </button>
+  )
+}
+
+function useAmbient(playing: boolean) {
+  const bed = useRef<AmbientBed | null>(null)
+
+  useEffect(() => {
+    if (!playing) {
+      bed.current?.quiet()
+      return
+    }
+    const current = bed.current ?? createAmbientBed()
+    bed.current = current
+    current.play()
+  }, [playing])
+
+  useEffect(() => {
+    return () => bed.current?.close()
+  }, [])
+}
+
+type AmbientBed = {
+  play: () => void
+  quiet: () => void
+  close: () => void
+}
+
+function createAmbientBed(): AmbientBed {
+  const context = new AudioContext()
+  const master = context.createGain()
+  master.gain.value = 0
+  master.connect(context.destination)
+
+  const low = context.createOscillator()
+  low.type = "sine"
+  low.frequency.value = 98
+  const mid = context.createOscillator()
+  mid.type = "triangle"
+  mid.frequency.value = 146.8
+  const midGain = context.createGain()
+  midGain.gain.value = 0.28
+  low.connect(master)
+  mid.connect(midGain)
+  midGain.connect(master)
+  low.start()
+  mid.start()
+
+  const setGain = (value: number) => {
+    const now = context.currentTime
+    master.gain.cancelScheduledValues(now)
+    master.gain.linearRampToValueAtTime(value, now + 0.35)
+  }
+
+  return {
+    play() {
+      void context.resume()
+      setGain(0.04)
+    },
+    quiet() {
+      setGain(0)
+    },
+    close() {
+      setGain(0)
+      window.setTimeout(() => void context.close(), 400)
+    },
+  }
+}
+
 function StopReadout({ place }: { place: WorldPlace }) {
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-surface-950 via-surface-950/80 to-transparent px-4 pb-10 pt-16 text-center sm:px-6 sm:pb-16 sm:pt-24">
-      <p className="font-display text-3xl text-surface-50 sm:text-5xl">{place.title}</p>
+    <div
+      className="pointer-events-none absolute left-4 top-[22%] z-20 max-w-md sm:left-6"
+      style={{ textShadow: "0 1px 16px hsl(var(--surface-950))" }}
+    >
+      <p className="font-display text-4xl text-surface-50 sm:text-5xl">{place.title}</p>
       <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.18em] text-glow">{place.role}</p>
       <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.16em] text-surface-300">{place.period}</p>
-      {place.line ? <p className="mx-auto mt-3 max-w-md text-sm text-surface-100">{place.line}</p> : null}
+      {place.line ? <p className="mt-3 max-w-sm text-sm leading-relaxed text-surface-100">{place.line}</p> : null}
       {place.projects.length > 0 ? (
-        <div className="mt-3 flex justify-center gap-x-4 overflow-x-auto">
+        <div className="mt-3 flex gap-x-4 overflow-x-auto">
           {place.projects.map((project) => (
             <Link
               key={project.slug}

@@ -9,10 +9,11 @@ alwaysApply: false
 ## App structure
 
 - Vite SPA. Routes live in `@src/App.tsx` (`/` and `/projects/:slug`). No App Router. No `'use client'`.
-- Put new UI under `src/components/ui/` unless it belongs to the career walk in `@src/features/career-walk/`.
+- Put new UI under `src/components/ui/` unless it belongs to the workshop in `@src/features/workshop/`.
 - Global shell: `@src/components/app-shell.tsx` (`ThemeBackground`). `Navbar` renders on every route except `/`. Do not reintroduce a global footer with duplicate contact/social links.
-- Home (`@src/pages/home.tsx`): `CareerWalk` fills the viewport. The world is the page. Reduced motion keeps the chapters as a list.
-- Project pages: `@src/pages/project-detail.tsx`. Lookup `getProjectBySlug`. Unknown slug is an in-app not-found view. Back on a work study returns to `/?at=<stopId>`. Back on a personal study returns to `/`. The navbar is the name, Experience, and Resume.
+- Home (`@src/pages/home.tsx`): `Workshop` fills the viewport. Reduced motion or no WebGL gets `PlainVersion`.
+- Project pages: `@src/pages/project-detail.tsx`. Lookup `getProjectBySlug`. Unknown slug is an in-app not-found view. Back uses `projectReturn` from `@src/features/workshop/workshop-links.ts`. The navbar is the name, Experience, and Resume.
+- Links that leave the current page spread `NEW_TAB` from `@src/lib/newTab.ts`. Back links and the navbar stay in the same tab. The resume downloads.
 - Public assets: `publicUrl()` from `@src/lib/publicUrl.ts`. Navbar photo, resume, and `project.visual.src` all go through it.
 - Routing: React Router `Link` and `useLocation`. Home is `pathname === '/'` (basename already stripped), and the navbar is hidden there.
 

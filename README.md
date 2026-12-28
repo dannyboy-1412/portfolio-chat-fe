@@ -1,6 +1,6 @@
 # Daniel Rodrigues — portfolio
 
-Static Vite + React site. Home is a full-viewport 3D career walk: click to start, then walk from VIT to Deakin with W and S. Project case studies stay at `/projects/:slug`.
+Static Vite + React site. Home is a first-person workshop built with Three.js: walk between rooms and operate exhibits of the work. The same content is at `/?view=plain` as an ordinary page. Project case studies stay at `/projects/:slug`.
 
 Content lives in `src/shared/profile.ts` and `src/shared/projects.ts`.
 

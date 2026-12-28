@@ -10,7 +10,7 @@ Interactive portfolio for Daniel A Rodrigues. One shared content source in TypeS
 ## Stack
 
 - Vite, React 19, React Router, TypeScript (strict)
-- Home career walk: React Three Fiber (`three`, `@react-three/fiber`, `@react-three/drei`), lazy-loaded
+- Home workshop: React Three Fiber (`three`, `@react-three/fiber`), lazy-loaded
 - Tailwind (`surface-*` CSS variables, dark `color-scheme`, sage `glow` accent)
 - Fonts: Geist (body) + Instrument Serif (`--font-display`) + JetBrains Mono (`--font-mono`)
 - Path alias: `@/` → `src/`
@@ -20,10 +20,12 @@ Interactive portfolio for Daniel A Rodrigues. One shared content source in TypeS
 
 - Entry: `index.html` → `@src/main.tsx` → `BrowserRouter` (`basename={import.meta.env.BASE_URL}`) → `@src/App.tsx`
 - Shell: `@src/components/app-shell.tsx` wraps every route with `ThemeBackground`. `Navbar` is on every route except `/`.
-- Home (`@src/pages/home.tsx`): a full-viewport world, `CareerWalk` (`@src/features/career-walk/`). Click to start, then walk the career road with W and S. A and D shift within the path. A stop you reach shows that role in the world, with links to its case studies. `/?at=<stopId>` opens the world already at that stop. GitHub, LinkedIn, and email sit in the corner. The navbar is hidden on `/`. Reduced motion or no WebGL keeps the chapters as a list.
-- The world is a grass road from VIT to Deakin, with trees along it. Stops live in `@src/features/career-walk/stops.ts` and read prose from `profile.ts` / `projects.ts`. `prefers-reduced-motion` or a missing WebGL context renders the same chapters as a list, with no canvas.
-- Project routes: `@src/pages/project-detail.tsx` at `/projects/:slug` from `PROJECTS`. The navbar there is the name, Experience, and Resume. Work studies link back to `/?at=<stopId>`. Personal studies link back to `/`. `npm run build` copies `index.html` to `dist/projects/<slug>/index.html` and `dist/404.html`
-- Contact links (GitHub, LinkedIn, email) sit on the world. There is no home contact section.
+- Home (`@src/pages/home.tsx`): a first-person building, `Workshop` (`@src/features/workshop/`). WASD or arrows walk, a click locks the mouse to look, touch drags to look and taps to walk. `/?at=<roomId>` opens in that room if it is built. `/?view=plain` is the same content as a page. Reduced motion or no WebGL gets the plain version. The navbar is hidden on `/`.
+- `plan.ts` owns rooms, collisions, stations, and routes. A room is `open` or `planned`; planned rooms show on the floor plan and link to the plain version. Built so far: Lobby and INFRRD (`infrrd-room.tsx`), with the Document AI and DocIQ exhibits. Exhibit logic is pure and tested (`document-reading.ts`, `test-line.ts`); run state is `useExhibits`; a test ties Document AI to the profile's 86% and 97%. The other rooms are GitHub issues 23 to 26.
+- No narration in rooms: no caption box and no explanatory sentences on walls. Names, dates, numbers, and controls only.
+- `@src/features/career-walk/` is the previous home. Nothing imports it.
+- Project routes: `@src/pages/project-detail.tsx` at `/projects/:slug` from `PROJECTS`. The navbar there is the name, Experience, and Resume. `projectReturn` links back to the room if it is built, otherwise to that section of the plain version. `npm run build` copies `index.html` to `dist/projects/<slug>/index.html` and `dist/404.html`
+- Contact links are on the lobby south wall, in the floor plan, and in the plain version.
 - UI: `@src/components/ui/`
 
 ## Content
@@ -36,6 +38,7 @@ Interactive portfolio for Daniel A Rodrigues. One shared content source in TypeS
 ## Theming
 
 - Single dark look via `html.dark` and tokens in `@src/styles/globals.css`
+- Workshop materials use their own tokens (`--plaster`, `--stamp`, `--oak`, `--paper`, …) through `tokenColor` and `tokenCss`
 - Use `surface-*` and `glow`. Never hardcode `zinc-*` or raw hex
 - Editorial style: hairline dividers, `font-display` headings, mono for tech/metadata
 
